@@ -510,3 +510,55 @@ int main() {
 Для коротких строк многие реализации используют оптимизацию SSO (small string optimization): символы хранятся прямо внутри памяти объекта `std::string`. Поэтому адрес первого символа может находиться внутри диапазона байтов самого объекта, но всё равно не обязан совпадать с адресом объекта. Для длинных строк буфер обычно размещается отдельно в динамической памяти.
 
 `std::string` — не массив символов, а объект-обёртка, который управляет строковыми данными. Нельзя считать, что адрес объекта совпадает с адресом первого символа.
+
+### Дополнительное задание 2.
+
+```python
+class Box:
+    def __init__(self, length, width, height):
+        self.length = length
+        self.width = width
+        self.height = height
+
+    def volume(self):
+        return self.length * self.width * self.height
+
+
+class ExtBox(Box):
+    def __init__(self, length, width, height, thickness):
+        super().__init__(length, width, height)
+        self.thickness = thickness
+
+    def volume(self):
+        inner_length = max(0, self.length - 2 * self.thickness)
+        inner_width = max(0, self.width - 2 * self.thickness)
+        inner_height = max(0, self.height - 2 * self.thickness)
+        return inner_length * inner_width * inner_height
+
+
+class Contents:
+    def __init__(self, price, fragility):
+        self.price = price
+        self.fragility = fragility
+
+    def delivery_price(self):
+        return 5 + self.price * 0.02 + self.fragility * 3
+
+
+class Package(ExtBox, Contents):
+    def __init__(self, length, width, height, thickness, price, fragility):
+        ExtBox.__init__(self, length, width, height, thickness)
+        Contents.__init__(self, price, fragility)
+
+    def delivery_price(self):
+        return Contents.delivery_price(self) + self.volume() * 0.01
+
+
+if __name__ == "__main__":
+    parcel = Package(10, 6, 3, 1, 1000, 2)
+
+    print("Volume:", parcel.volume())
+    print("Delivery price:", parcel.delivery_price())
+    print("MRO:", Package.mro())
+    print("Object address:", hex(id(parcel)))
+```
