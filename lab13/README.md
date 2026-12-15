@@ -103,3 +103,79 @@ int main() {
     return 0;
 }
 ```
+
+### Задание 3.
+
+```cpp
+#include <iostream>
+
+int main() {
+    box stackBox1(10, 6, 3);
+    box stackBox2(4, 3, 2);
+
+    extbox stackExt1(10, 6, 3, 1);
+    extbox stackExt2(8, 5, 4, 0.5);
+
+    box* heapBox1 = new box(10, 6, 3);
+    box* heapBox2 = new box(4, 3, 2);
+
+    extbox* heapExt1 = new extbox(10, 6, 3, 1);
+    extbox* heapExt2 = new extbox(8, 5, 4, 0.5);
+
+    std::cout << "--- Stack objects ---\n";
+    stackBox1.addr();
+    stackBox2.addr();
+    stackExt1.addr();
+    stackExt2.addr();
+
+    std::cout << "--- Heap objects ---\n";
+    heapBox1->addr();
+    heapBox2->addr();
+    heapExt1->addr();
+    heapExt2->addr();
+
+    std::cout << "--- Sizes ---\n";
+    std::cout << "sizeof(box) = " << sizeof(box) << '\n';
+    std::cout << "sizeof(extbox) = " << sizeof(extbox) << '\n';
+
+    std::cout << "--- Volumes ---\n";
+    std::cout << stackBox1.volume() << '\n';
+    std::cout << stackBox2.volume() << '\n';
+    std::cout << stackExt1.volume() << '\n';
+    std::cout << stackExt2.volume() << '\n';
+
+    delete heapBox1;
+    delete heapBox2;
+    delete heapExt1;
+    delete heapExt2;
+
+    return 0;
+}
+```
+
+**Схема расположения полей при обычном единичном наследовании:**
+
+```text
+Объект box (до добавления виртуальных функций)
++----------------------+
+| length               |
++----------------------+
+| width                |
++----------------------+
+| height               |
++----------------------+
+
+Объект extbox
++----------------------+
+| базовая часть box    |
+|  length              |
+|  width               |
+|  height              |
++----------------------+
+| thickness            |
++----------------------+
+```
+
+Поля базового класса располагаются в составе объекта наследника перед добавленными полями наследника в типичной реализации C++. На этом этапе виртуальных функций ещё нет, поэтому служебный `vptr` не требуется. Компилятор может добавлять выравнивание и заполнители (padding), поэтому нельзя считать, что размер объекта всегда равен простой сумме размеров полей.
+
+Стек и куча — разные области хранения, но способ размещения полей внутри объекта одного типа от этого не меняется. Адреса объектов и полей нужно получать непосредственно во время выполнения. `sizeof` показывает размер объекта, а не объём всей выделенной под него памяти вместе с накладными расходами менеджера кучи.
