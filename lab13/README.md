@@ -314,3 +314,109 @@ int main() {
     return 0;
 }
 ```
+
+### Задание 7.
+
+```cpp
+#include <iostream>
+#include <algorithm>
+
+class contents {
+protected:
+    double price;
+    double fragility;
+
+public:
+    contents(double p, double f) : price(p), fragility(f) {}
+    virtual ~contents() = default;
+
+    virtual double delivery_price() const {
+        return 5.0 + price * 0.02 + fragility * 3.0;
+    }
+
+    virtual void addr() const {
+        std::cout << "contents object: " << this << '\n';
+        std::cout << "price: " << &price << '\n';
+        std::cout << "fragility: " << &fragility << '\n';
+    }
+};
+
+class package : public extbox, public contents {
+public:
+    package(double l, double w, double h, double t,
+            double p, double f)
+        : extbox(l, w, h, t), contents(p, f) {}
+
+    double delivery_price() const override {
+        const double sizeFactor = volume() * 0.01;
+        return contents::delivery_price() + sizeFactor;
+    }
+
+    void addr() const {
+        std::cout << "package object: " << this << '\n';
+        extbox::addr();
+        contents::addr();
+    }
+};
+
+int main() {
+    package stackPackage(10, 6, 3, 1, 1000, 2);
+    package* heapPackage = new package(8, 5, 4, 0.5, 500, 1);
+
+    std::cout << "--- Stack package ---\n";
+    stackPackage.addr();
+    std::cout << "Size: " << sizeof(stackPackage) << '\n';
+    std::cout << "Delivery: " << stackPackage.delivery_price() << '\n';
+
+    std::cout << "--- Heap package ---\n";
+    heapPackage->addr();
+    std::cout << "Size: " << sizeof(*heapPackage) << '\n';
+
+    box* asBox = heapPackage;
+    extbox* asExtbox = heapPackage;
+    contents* asContents = heapPackage;
+
+    std::cout << "--- Base pointers ---\n";
+    std::cout << "box*: " << static_cast<void*>(asBox) << '\n';
+    std::cout << "extbox*: " << static_cast<void*>(asExtbox) << '\n';
+    std::cout << "contents*: " << static_cast<void*>(asContents) << '\n';
+
+    std::cout << "Delivery through contents*: "
+              << asContents->delivery_price() << '\n';
+
+    delete heapPackage;
+    return 0;
+}
+```
+
+Схема:
+
+```text
+package
++----------------------------------+  адрес package
+| базовая часть extbox             |  начинается здесь
+|  базовая часть box               |
+|   vptr                           |
+|   length                         |
+|   width                          |
+|   height                         |
+|  thickness                       |
++----------------------------------+
+| базовая часть contents           |  может иметь другой адрес
+|  vptr                            |
+|  price                           |
+|  fragility                       |
++----------------------------------+
+```
+
+Вызов `addr()` внутри `package` выводит адреса обеих базовых частей и их полей. Один объект при этом не превращается в несколько независимых объектов: это один объект, содержащий подобъекты базовых классов.
+
+**Сложности множественного наследования в C++.**
+
+- У базовых подобъектов могут быть разные адреса, поэтому преобразование указателей требует корректировки адреса.
+- В разных базовых классах могут совпадать имена методов и полей; для выбора используется оператор `::`, например `contents::addr()`.
+- При наследовании от общего предка по двум ветвям возникает проблема ромба: предок может оказаться в объекте дважды.
+- Виртуальные функции и виртуальное наследование усложняют таблицы и механизм корректировки указателей.
+- Множественное наследование увеличивает сложность компоновки объекта и иногда затрудняет сопровождение кода.
+
+`package` объединяет функциональность коробки и содержимого. Указатели на разные базовые классы могут хранить разные адреса, поскольку указывают на соответствующие подобъекты. Множественное наследование удобно, когда класс действительно должен реализовать несколько независимых ролей, но требует аккуратной работы с именами и преобразованиями типов.
