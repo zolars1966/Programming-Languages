@@ -58,3 +58,48 @@ int main() {
 ```
 
 Объём равен 10 × 6 × 3 = 180.
+
+### Задание 2.
+
+```cpp
+#include "box.h"
+#include <algorithm>
+#include <iostream>
+
+class extbox : public box {
+protected:
+    double thickness;
+
+public:
+    extbox(double l, double w, double h, double t)
+        : box(l, w, h), thickness(t) {}
+
+    double volume() const {
+        const double innerLength = std::max(0.0, length - 2 * thickness);
+        const double innerWidth  = std::max(0.0, width  - 2 * thickness);
+        const double innerHeight = std::max(0.0, height - 2 * thickness);
+
+        return innerLength * innerWidth * innerHeight;
+    }
+
+    void addr() const {
+        box::addr();
+        std::cout << "thickness: " << &thickness << '\n';
+    }
+
+    void print() const {
+        box::print();
+        std::cout << "thickness: " << thickness << '\n';
+    }
+};
+
+int main() {
+    extbox b(10, 6, 3, 1);
+
+    b.print();
+    b.addr();
+    std::cout << "Inner volume: " << b.volume() << '\n';
+
+    return 0;
+}
+```
