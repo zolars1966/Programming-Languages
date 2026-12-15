@@ -1011,3 +1011,115 @@ Report saved
 В C++ указатели `Printable*` и `Savable*` могут иметь разные адреса, так как указывают на разные базовые подобъекты одного `Report`. Компилятор корректирует адрес при преобразовании. В Java ссылки обоих интерфейсных типов относятся к одному объекту, а детали их внутреннего представления скрыты от программиста.
 
 **Вывод.** Интерфейсы Java позволяют задавать несколько сценариев поведения без множественного наследования классов. В C++ ту же идею реализуют абстрактные классы с чисто виртуальными методами. При этом C++ допускает множественное наследование состояния и требует учитывать расположение базовых подобъектов.
+
+### Дополнительное задание 7.
+
+```cpp
+#include <iostream>
+
+class progression {
+public:
+    virtual long long first() = 0;
+    virtual long long next() = 0;
+    virtual ~progression() = default;
+};
+
+class arithmetic_progression : public progression {
+private:
+    long long start;
+    long long step;
+    long long current;
+
+public:
+    arithmetic_progression(long long a, long long d)
+        : start(a), step(d), current(a) {}
+
+    long long first() override {
+        current = start;
+        return current;
+    }
+
+    long long next() override {
+        current += step;
+        return current;
+    }
+};
+
+class geometric_progression : public progression {
+private:
+    long long start;
+    long long factor;
+    long long current;
+
+public:
+    geometric_progression(long long a, long long q)
+        : start(a), factor(q), current(a) {}
+
+    long long first() override {
+        current = start;
+        return current;
+    }
+
+    long long next() override {
+        current *= factor;
+        return current;
+    }
+};
+
+class fibonacci_progression : public progression {
+private:
+    long long startA;
+    long long startB;
+    long long previous;
+    long long current;
+
+public:
+    fibonacci_progression(long long a, long long b)
+        : startA(a), startB(b), previous(a), current(b) {}
+
+    long long first() override {
+        previous = startA;
+        current = startB;
+        return previous;
+    }
+
+    long long next() override {
+        const long long result = previous + current;
+        previous = current;
+        current = result;
+        return result;
+    }
+};
+
+int main() {
+    progression *p[3];
+    p[0] = new arithmetic_progression(1, 2);
+    p[1] = new geometric_progression(1, 2);
+    p[2] = new fibonacci_progression(1, 1);
+    for (int i = 0; i < 3; i++) {
+        for (auto x: p) {
+            std::cout << x->first();
+            for (int j = 0; j < 10; j++) {
+                std::cout << ' ' << x->next();
+            }
+            std::cout << std::endl;
+        }
+    }
+    for (int i = 0; i < 3; i++) {
+        delete p[i];
+    }
+    return 0;
+}
+```
+
+В каждом проходе будут выведены три строки:
+
+```text
+1 3 5 7 9 11 13 15 17 19 21
+1 2 4 8 16 32 64 128 256 512 1024
+1 1 2 3 5 8 13 21 34 55 89
+```
+
+Такой блок повторится три раза, поскольку именно это задаёт неизменяемая функция `main()` из условия.
+
+**Вывод.** Общий абстрактный класс задаёт единый интерфейс, а дочерние классы реализуют разные алгоритмы получения следующего элемента. Вызовы через `progression*` используют позднее связывание. Виртуальный деструктор обеспечивает корректное удаление объектов наследников.
