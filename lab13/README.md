@@ -1123,3 +1123,82 @@ int main() {
 Такой блок повторится три раза, поскольку именно это задаёт неизменяемая функция `main()` из условия.
 
 **Вывод.** Общий абстрактный класс задаёт единый интерфейс, а дочерние классы реализуют разные алгоритмы получения следующего элемента. Вызовы через `progression*` используют позднее связывание. Виртуальный деструктор обеспечивает корректное удаление объектов наследников.
+
+### Дополнительное задание 8.
+
+```python
+class Progression:
+    def first(self):
+        raise NotImplementedError
+
+    def next(self):
+        raise NotImplementedError
+
+
+class ArithmeticProgression(Progression):
+    def __init__(self, start, step):
+        self.start = start
+        self.step = step
+        self.current = start
+
+    def first(self):
+        self.current = self.start
+        return self.current
+
+    def next(self):
+        self.current += self.step
+        return self.current
+
+
+class GeometricProgression(Progression):
+    def __init__(self, start, factor):
+        self.start = start
+        self.factor = factor
+        self.current = start
+
+    def first(self):
+        self.current = self.start
+        return self.current
+
+    def next(self):
+        self.current *= self.factor
+        return self.current
+
+
+class FibonacciProgression(Progression):
+    def __init__(self, first_value, second_value):
+        self.first_value = first_value
+        self.second_value = second_value
+        self.previous = first_value
+        self.current = second_value
+
+    def first(self):
+        self.previous = self.first_value
+        self.current = self.second_value
+        return self.previous
+
+    def next(self):
+        result = self.previous + self.current
+        self.previous = self.current
+        self.current = result
+        return result
+
+
+def main():
+    p = [
+        ArithmeticProgression(1, 2),
+        GeometricProgression(1, 2),
+        FibonacciProgression(1, 1),
+    ]
+
+    for i in range(3):
+        for x in p:
+            print(x.first(), end="")
+            for j in range(10):
+                print(" " + str(x.next()), end="")
+            print()
+
+
+if __name__ == "__main__":
+    main()
+```
