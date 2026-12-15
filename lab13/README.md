@@ -273,3 +273,44 @@ extbox:
 ```
 
 Виртуальность меняет механизм вызова, но не меняет порядок пользовательских полей. Размер может увеличиться из-за служебного указателя и выравнивания. Через `box*` теперь вызывается `extbox::volume()`, если указатель указывает на объект `extbox`.
+
+### Задание 6.
+
+Вектор будет хранить указатели на базовый класс. Благодаря виртуальному `volume()` для каждого элемента вычисляется объём соответствующего фактического типа. Для безопасного удаления через `box*` у базового класса есть виртуальный деструктор.
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+// Многа кода, зачим дублироват??
+
+int main() {
+    std::vector<box*> boxes = {
+        new box(10, 6, 3),
+        new extbox(10, 6, 3, 1),
+        new box(4, 3, 2),
+        new extbox(8, 5, 4, 0.5),
+        new box(2, 2, 2),
+        new extbox(6, 6, 6, 1),
+        new box(7, 3, 2),
+        new extbox(5, 4, 3, 0.5)
+    };
+
+    std::sort(boxes.begin(), boxes.end(),
+        [](const box* a, const box* b) {
+            return a->volume() < b->volume();
+        });
+
+    for (const box* item : boxes) {
+        item->print();
+        std::cout << "Volume: " << item->volume() << "\n\n";
+    }
+
+    for (box* item : boxes) {
+        delete item;
+    }
+
+    return 0;
+}
+```
