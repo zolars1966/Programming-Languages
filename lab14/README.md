@@ -388,17 +388,51 @@ int main() {
 
 ## Дополнительные задания
 
-### Задание 1 **(5)**
+### Задание 1 (5)
 
-*Запишите шаблонную структуру* ```comparator<T>``` 
-*со статическим методом* ```bool is_equal(const T& a, const T& b)```.
+Общая версия сравнивает объекты напрямую. Частичная специализация для указателей проверяет `nullptr`, а если оба указателя ненулевые — сравнивает объекты, на которые они указывают.
 
-*Эта структура предназначена для проверки объектов на равенство.* 
-*При этом для указателей она должна безопасно сравнивать значения на которые указывает указатель.*
+```cpp
+#include <iostream>
+#include <string>
 
-*Требуется учитывать случай, когда один или оба указателя равны* **nullptr**.
+template <typename T>
+struct comparator {
+    static bool is_equal(const T& a, const T& b) {
+        return a == b;
+    }
+};
 
-*Задачу необходимо выполнить с использованием частичной специализации.*
+template <typename T>
+struct comparator<T*> {
+    static bool is_equal(T* const& a, T* const& b) {
+        if (a == nullptr || b == nullptr)
+            return a == b;
+
+        return *a == *b;
+    }
+};
+
+int main() {
+    std::cout << comparator<int>::is_equal(10, 10) << '\n';
+    std::cout << comparator<std::string>::is_equal("cat", "cat") << '\n';
+
+    int x = 7, y = 7, z = 9;
+    int* px = &x;
+    int* py = &y;
+    int* pz = &z;
+    int* pn = nullptr;
+
+    std::cout << comparator<int*>::is_equal(px, py) << '\n'; // 1: значения равны
+    std::cout << comparator<int*>::is_equal(px, pz) << '\n'; // 0
+    std::cout << comparator<int*>::is_equal(px, pn) << '\n'; // 0
+    std::cout << comparator<int*>::is_equal(pn, nullptr) << '\n'; // 1
+}
+```
+
+Сравниваются именно значения по адресам, а не сами адреса. Два нулевых указателя равны; нулевой и ненулевой — нет. Разыменование выполняется только после проверки обоих указателей. Для обычных типов общая версия требует наличия оператора `==`.
+
+---
 
 ### Задание 2 **(5)**
 
