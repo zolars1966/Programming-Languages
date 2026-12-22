@@ -476,11 +476,95 @@ int main() {
 
 ---
 
-### Задание 3 **(10)**
+### Задание 3 (10)
 
-*Запишите шаблонный класс* ```dictionary<Tkey, Tvalue>``` *(словарь), который в общем случае хранит пары в* ```std::vector<std::pair<key, value>>```.
+```cpp
+#include <iostream>
+#include <vector>
+#include <utility>
+#include <optional>
+#include <string>
+#include <stdexcept>
 
-* *Класс должен содержать методы* ```add(k, v)``` и ```find(k)```.
+// Общий случай: произвольный тип ключа.
+template <typename Tkey, typename Tvalue>
+class dictionary {
+private:
+    std::vector<std::pair<Tkey, Tvalue>> data;
 
-* *Добавьте специализацию* ```dictionary<int, Tvalue>``` *(фиксируем первый параметр как int, оставляя Tvalue шаблонным), где для быстрого доступа используется обычный массив или std::vector<Tvalue>> по индексу ключа.*
+public:
+    void add(const Tkey& key, const Tvalue& value) {
+        for (auto& item : data) {
+            if (item.first == key) {
+                item.second = value;
+                return;
+            }
+        }
+        data.emplace_back(key, value);
+    }
 
+    // Возвращает указатель на значение или nullptr, если ключ не найден.
+    const Tvalue* find(const Tkey& key) const {
+        for (const auto& item : data)
+            if (item.first == key)
+                return &item.second;
+
+        return nullptr;
+    }
+};
+
+// Частичная специализация: ключ всегда int.
+template <typename Tvalue>
+class dictionary<int, Tvalue> {
+private:
+    std::vector<std::optional<Tvalue>> data;
+
+public:
+    void add(int key, const Tvalue& value) {
+        if (key < 0)
+            throw std::out_of_range("Ключ не может быть отрицательным");
+
+        const auto index = static_cast<std::size_t>(key);
+        if (index >= data.size())
+            data.resize(index + 1);
+
+        data[index] = value;
+    }
+
+    const Tvalue* find(int key) const {
+        if (key < 0)
+            return nullptr;
+
+        const auto index = static_cast<std::size_t>(key);
+        if (index >= data.size() || !data[index].has_value())
+            return nullptr;
+
+        return &data[index].value();
+    }
+};
+
+int main() {
+    dictionary<std::string, int> general;
+    general.add("one", 1);
+    general.add("two", 2);
+    general.add("one", 10); // Повторный ключ обновляет значение.
+
+    if (const int* value = general.find("one"))
+        std::cout << *value << '\n'; // 10
+
+    if (general.find("missing") == nullptr)
+        std::cout << "Ключ не найден\n";
+
+    dictionary<int, std::string> indexed;
+    indexed.add(2, "two");
+    indexed.add(10, "ten");
+
+    if (const std::string* value = indexed.find(10))
+        std::cout << *value << '\n'; // ten
+
+    if (indexed.find(3) == nullptr)
+        std::cout << "Ключ 3 не найден\n";
+
+    return 0;
+}
+```
