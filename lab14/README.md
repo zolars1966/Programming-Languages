@@ -427,6 +427,8 @@ int main() {
     std::cout << comparator<int*>::is_equal(px, pz) << '\n'; // 0
     std::cout << comparator<int*>::is_equal(px, pn) << '\n'; // 0
     std::cout << comparator<int*>::is_equal(pn, nullptr) << '\n'; // 1
+
+    return 0;
 }
 ```
 
@@ -467,6 +469,8 @@ int main() {
     std::cout << another.first << ' '
               << another.second << ' '
               << another.third << '\n';
+
+    return 0;
 }
 ```
 
