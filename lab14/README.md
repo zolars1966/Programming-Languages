@@ -39,6 +39,8 @@ int main() {
     // abs(std::complex<double>(3, 4)); // У complex нет оператора <.
     // min(std::complex<double>(1, 2), std::complex<double>(2, 1));
     // sign(std::complex<double>(1, 2));   // У complex нет операторов < и >.
+
+    return 0;
 }
 ```
 
@@ -87,6 +89,8 @@ int main() {
 
     std::vector<std::string> words{"cat", "elephant", "dog", "owl"};
     print(filter(words, [](const std::string& s) { return s.size() <= 3; }));
+
+    return 0;
 }
 ```
 
@@ -112,6 +116,8 @@ int main() {
     }, t);
 
     std::cout << '\n';
+
+    return 0;
 }
 ```
 
@@ -134,37 +140,93 @@ std::vector v(100, 0);
 
 ---
 
-### Задание 5 **(3)**
+### Задание 5 (3)
 
-*Напишите программу с использованием кортежей С++.*
+Вектор содержит кортежи из марки, года, пробега и цены. Сортировка выполняется по четвёртому элементу кортежа — цене.
 
-*В файле input.txt в первой строке записано число* **n**, *и далее в* **2n**
-*строках информационные записи о* **n** автомобилях. Каждая запись
-состоит из двух строк: в первой строке записана марка автомобиля, во
-второй строке через пробел три целых числа: год выпуска, пробег,
-цена.*
-
-*Требуется вывести в файл output.txt ту же информацию в таком же
-формате, но все записи должны быть отсортированы по возрастанию
-цены.*
-
-*В ходе решения необходимо создать вектор из кортежей, упорядочить
-его в нужном порядке и вывести ответ в файл. Для ввода и вывода
-можно использовать потоки.*
-
-*Ниже приведен пример использования потоков для ввода и вывода в файлы.*
-```
+```cpp
+#include <algorithm>
 #include <fstream>
+#include <iostream>
 #include <string>
-int main () {
+#include <tuple>
+#include <vector>
+
+using Car = std::tuple<std::string, int, int, int>;
+// Марка, год выпуска, пробег, цена.
+
+int main() {
     std::ifstream in("input.txt");
     std::ofstream out("output.txt");
-    std::string s;
-    getline(in, s);
-    out << s;  
-    return 0;
+
+    if (!in || !out) {
+        std::cerr << "Не удалось открыть input.txt или output.txt\n";
+        return 1;
+    }
+
+    int n;
+    if (!(in >> n) || n < 0) {
+        std::cerr << "Некорректное количество автомобилей\n";
+        return 1;
+    }
+
+    std::vector<Car> cars;
+    cars.reserve(static_cast<std::size_t>(n));
+
+    for (int i = 0; i < n; ++i) {
+        std::string brand;
+        int year, mileage, price;
+
+        in >> std::ws;
+        if (!std::getline(in, brand) ||
+            !(in >> year >> mileage >> price)) {
+            std::cerr << "Некорректная запись автомобиля\n";
+            return 1;
+        }
+
+        cars.emplace_back(brand, year, mileage, price);
+    }
+
+    std::sort(cars.begin(), cars.end(),
+        [](const Car& a, const Car& b) {
+            return std::get<3>(a) < std::get<3>(b);
+        });
+
+    out << cars.size() << '\n';
+    for (const auto& car : cars) {
+        out << std::get<0>(car) << '\n'
+            << std::get<1>(car) << ' '
+            << std::get<2>(car) << ' '
+            << std::get<3>(car) << '\n';
+    }
 }
 ```
+
+Пример входа:
+
+```text
+3
+Toyota Corolla
+2018 75000 1500000
+Lada Vesta
+2020 42000 900000
+BMW 320
+2017 98000 2100000
+```
+
+Пример выхода:
+
+```text
+3
+Lada Vesta
+2020 42000 900000
+Toyota Corolla
+2018 75000 1500000
+BMW 320
+2017 98000 2100000
+```
+
+---
 
 ### Задание 6 **(3)**
 
