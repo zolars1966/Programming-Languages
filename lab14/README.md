@@ -434,9 +434,43 @@ int main() {
 
 ---
 
-### Задание 2 **(5)**
+### Задание 2 (5)
 
-*Запишите шаблонный класс* ```triplex``` *(тройка) по аналогии с классом* ```std::pair``` *стандартной библиотеки.*
+```cpp
+#include <iostream>
+#include <string>
+#include <utility>
+
+template <typename T1, typename T2, typename T3>
+struct triplex {
+    T1 first;
+    T2 second;
+    T3 third;
+
+    triplex(const T1& a, const T2& b, const T3& c)
+        : first(a), second(b), third(c) {}
+};
+
+template <typename T1, typename T2, typename T3>
+auto make_triplex(T1 a, T2 b, T3 c) {
+    return triplex<T1, T2, T3>(a, b, c);
+}
+
+int main() {
+    auto item = make_triplex(42, std::string("answer"), 3.14);
+
+    std::cout << item.first << '\n';
+    std::cout << item.second << '\n';
+    std::cout << item.third << '\n';
+
+    triplex<int, double, char> another(5, 2.5, 'A');
+    std::cout << another.first << ' '
+              << another.second << ' '
+              << another.third << '\n';
+}
+```
+
+---
 
 ### Задание 3 **(10)**
 
