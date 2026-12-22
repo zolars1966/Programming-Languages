@@ -46,15 +46,53 @@ int main() {
 2. **Какие вызовы приводят к ошибкам?** Вызовы `abs` со `string` и `complex`, `min` с `complex` и `sign` с `complex`. Причина — необходимые операции не определены для этих типов. Вызов `min_value` со строками корректен, поскольку строки можно сравнивать.
 3. **Требования к типам.** `abs`: сравнение с нулевым значением и унарный минус. `min`: оператор `<` и возможность вернуть выбранное значение типа `T`. `sign`: сравнения `<` и `>` с нулём.
 
-### Задание 2 **(2)**
+---
 
-*Напишите шаблонную функцию*
-```std:vector<T> filter(const std::vector<T> &V, P pred)``` 
-*для создания нового вектора из значений, для которых выполняется некоторое условие. 
-Условие задается* **callable** *объектом* **pred**.
+### Задание 2 (2)
 
-*Проверьте работу функции на нескольких примерах с различными типами и предикатами.*
+Предикат — любой вызываемый объект, который принимает элемент и возвращает значение, приводимое к `bool`. Функция создаёт новый вектор и не изменяет исходный.
 
+```cpp
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+
+template <typename T, typename P>
+std::vector<T> filter(const std::vector<T>& values, P pred) {
+    std::vector<T> result;
+
+    for (const T& value : values)
+        if (pred(value))
+            result.push_back(value);
+
+    return result;
+}
+
+template <typename T>
+void print(const std::vector<T>& values) {
+    for (const auto& value : values)
+        std::cout << value << ' ';
+
+    std::cout << '\n';
+}
+
+int main() {
+    std::vector<int> numbers{1, 2, 3, 4, 5, 6};
+    print(filter(numbers, [](int x) { return x % 2 == 0; }));
+    print(filter(numbers, [](int x) { return x > 3; }));
+
+    std::vector<double> fractions{1.2, 2.5, 3.1, 4.8};
+    print(filter(fractions, [](double x) { return x < 3.0; }));
+
+    std::vector<std::string> words{"cat", "elephant", "dog", "owl"};
+    print(filter(words, [](const std::string& s) { return s.size() <= 3; }));
+}
+```
+
+`P` выводится компилятором из переданного предиката. Это может быть лямбда, функциональный объект или указатель на функцию.
+
+---
 
 ### Задание 3 **(2)**
 
