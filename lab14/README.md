@@ -327,37 +327,64 @@ int main() {
 
 ---
 
-### Задание 8 **(3)**
+### Задание 8 (3)
 
-*Запишите шаблонный класс* **numerator** *с одним шаблонным
-параметром* **T**. 
+Статическое поле `count` принадлежит не всем специализациям сразу, а каждому типу `numerator<T>` отдельно. Поэтому нумерация начинается с нуля независимо для `int`, `double` и других типов.
 
-*В классе должно быть одно открытое статическое поле*
-```int count``` *и два скрытых поля* ```int id``` *и* ```T value```. 
+```cpp
+#include <iostream>
+#include <vector>
 
-*Поле* **id** *должно
-хранить порядковый номер объекта. Первый созданный объект должен
-получить номер 0, следующий — номер 1 и так далее.*
+template <typename T>
+class numerator {
+public:
+    static int count;
 
-*Запишите методы для доступа к полям объекта и инициализирующий
-конструктор с одним параметром типа* **T**. *В частности должен работать
-следующий код.*
-```
-numerator x = 10 , y = 20;
-std::cout << "x " << x.getid () << " " << x.getval() << std::endl;
-std::cout << "y " << y.getid () << " " << y.getval() << std::endl;
-std::vector<numerator<int>> v = {5, 4, 3, 2, 1};
-```
-*Для инициализации статического поля count после объявления класса
-можно записать следующий код.*
-```
-template < typename T >
+private:
+    int id;
+    T value;
+
+public:
+    explicit numerator(const T& v)
+        : id(count++), value(v) {}
+
+    int getid() const {
+        return id;
+    }
+
+    const T& getval() const {
+        return value;
+    }
+};
+
+template <typename T>
 int numerator<T>::count = 0;
-```
-*В функции main создайте по нескольку объектов с несколькими
-шаблонными параметрами. Проверьте, как работает нумерация. В
-частности, является ли нумерация объектов с разными типами сквозной. Объясните результаты.*
 
+int main() {
+    numerator<int> x = 10, y = 20;
+    numerator<double> a = 1.5, b = 2.5;
+
+    std::cout << "x " << x.getid() << " " << x.getval() << '\n';
+    std::cout << "y " << y.getid() << " " << y.getval() << '\n';
+    std::cout << "a " << a.getid() << " " << a.getval() << '\n';
+    std::cout << "b " << b.getid() << " " << b.getval() << '\n';
+
+    std::vector<numerator<int>> v{5, 4, 3, 2, 1};
+    for (const auto& item : v) {
+        std::cout << item.getid() << ':' << item.getval() << ' ';
+    }
+    std::cout << '\n';
+
+    numerator<double> c = 3.5;
+    std::cout << "c " << c.getid() << " " << c.getval() << '\n';
+
+    return 0;
+}
+```
+
+Нумерация **не сквозная**. `x` и `y` получают номера `0` и `1` в `numerator<int>`. Объекты `a` и `b` независимо получают `0` и `1` в `numerator<double>`. Элементы вектора продолжают счётчик специализации `numerator<int>`, а `c` продолжает счётчик `numerator<double>`. Причина — у каждой инстанциации шаблонного класса собственное статическое поле `count`.
+
+---
 
 ## Дополнительные задания
 
