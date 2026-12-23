@@ -407,6 +407,37 @@ package
 +----------------------------------+
 ```
 
+```text
+--- Stack package ---
+package object: 0x16cef6d30
+box object: 0x16cef6d48
+length: 0x16cef6d48
+width:  0x16cef6d50
+height: 0x16cef6d58
+thickness: 0x16cef6d60
+contents object: 0x16cef6d30
+price: 0x16cef6d38
+fragility: 0x16cef6d40
+Size: 56
+Delivery: 31.32
+--- Heap package ---
+package object: 0x103609190 — адрес как у contents
+box object: 0x1036091a8
+length: 0x1036091a8
+width:  0x1036091b0
+height: 0x1036091b8
+thickness: 0x1036091c0
+contents object: 0x103609190
+price: 0x103609198
+fragility: 0x1036091a0
+Size: 56
+--- Base pointers ---
+box*: 0x1036091a8
+extbox*: 0x1036091a8 — Наследник box
+contents*: 0x103609190 — Отдельный класс
+Delivery through contents*: 18.84
+```
+
 Вызов `addr()` внутри `package` выводит адреса обеих базовых частей и их полей. Один объект при этом не превращается в несколько независимых объектов: это один объект, содержащий подобъекты базовых классов.
 
 **Сложности множественного наследования в C++.**
