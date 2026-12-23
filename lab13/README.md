@@ -248,18 +248,51 @@ int main() {
 Теперь вывод объёмов — 180 и 32. Вызов через базовый указатель выбирает реализацию по фактическому типу объекта во время выполнения. Это позднее связывание. Для следующих заданий, где объекты удаляются через `box*`, добавим в `box` виртуальный деструктор: `virtual ~box() = default;`. Он также делает класс полиморфным, что необходимо для `dynamic_cast` и `typeid`.
 
 ```text
+=== Объекты на стеке ===
+
+Обычная коробка:
+box object: 0x16d34ad48
+length:     0x16d34ad50
+width:      0x16d34ad58
+height:     0x16d34ad60
+Размеры коробки: 10 x 6 x 3
+Размер объекта: 32 байт
+Объем: Вызван box::volume()
 180
+
+Расширенная коробка:
+extbox object: 0x16d34ad20
+box object: 0x16d34ad20
+length:     0x16d34ad28
+width:      0x16d34ad30
+height:     0x16d34ad38
+thickness:  0x16d34ad40
+Размеры расширенной коробки: 10 x 6 x 3, толщина: 1
+Размер объекта: 40 байт
+Объем: Вызван extbox::volume()
+480
+
+=== Объекты в куче ===
+
+Объект box через указатель box*:
+box object: 0x1031cd230
+length:     0x1031cd238
+width:      0x1031cd240
+height:     0x1031cd248
+Размеры коробки: 10 x 6 x 3
+Объем: Вызван box::volume()
 180
-sizeof(box) = 24
-sizeof(extbox) = 32
-box object: 0x104bdd190
-length: 0x104bdd190
-width:  0x104bdd198
-height: 0x104bdd1a0
-box object: 0x104bdd1b0
-length: 0x104bdd1b0
-width:  0x104bdd1b8
-height: 0x104bdd1c0
+
+Объект extbox через указатель box*:
+extbox object: 0x1031cd270
+box object: 0x1031cd270
+length:     0x1031cd278
+width:      0x1031cd280
+height:     0x1031cd288
+thickness:  0x1031cd290
+Размеры расширенной коробки: 10 x 6 x 3, толщина: 1
+Объем: Вызван extbox::volume()
+480
 ```
 
 Схема:
